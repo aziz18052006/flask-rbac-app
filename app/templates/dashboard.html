@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+{% set role = current_user.role %}
+<h1>Здравствуйте, {{ current_user.name }}</h1>
+<div class="columns">
+  <article class="pass role-{{ role.value }}">
+    <div class="pass-head">Роль: {{ role.value }}</div>
+    <div class="pass-body">
+      <div class="avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</div>
+      <strong>{{ current_user.name }}</strong>
+      <span>{{ current_user.email }}</span>
+      <span>Пропуск № {{ "%04d"|format(current_user.id) }}</span>
+    </div>
+  </article>
+  <section>
+    <h2>Что вам открыто</h2>
+    <ul class="access">
+      {% for title, allowed in [
+          ("Профиль", true),
+          ("Список клиентов", role in (Role.MANAGER, Role.ADMIN)),
+          ("Управление пользователями", role == Role.ADMIN)] %}
+        <li class="{{ 'open' if allowed else 'closed' }}"><span>{{ title }}</span><b>{{ "открыто" if allowed else "закрыто" }}</b></li>
+      {% endfor %}
+    </ul>
+    <h2>Вход через Google</h2>
+    {% if current_user.google_sub %}
+      <p>Google-аккаунт привязан.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('auth.google_link') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button secondary">Привязать Google</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
